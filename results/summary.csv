@@ -1,0 +1,3 @@
+variant,model,correct,total,accuracy,accuracy_pct,macro_f1,precision_spam,recall_spam,f1_spam,fp_spam,fn_spam
+A,MultinomialNB (alpha=1.0),1004,1032,0.9729,97.29,0.9315,0.9902,0.7891,0.8783,1,27
+B,LogisticRegression (C=1.0),991,1032,0.9603,96.03,0.8944,0.9888,0.6875,0.8111,1,40

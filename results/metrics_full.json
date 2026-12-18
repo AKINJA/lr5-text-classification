@@ -1,0 +1,96 @@
+{
+  "environment": {
+    "python": "3.14.7",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.1.0"
+  },
+  "dataset": {
+    "source": "UCI Machine Learning Repository: SMS Spam Collection (Almeida et al., 2011)",
+    "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+    "labels": [
+      "ham",
+      "spam"
+    ],
+    "seed": 42,
+    "test_size": 0.2,
+    "raw_count": 5574,
+    "dropped_duplicates": 414,
+    "dedup_count": 5160,
+    "train_count": 4128,
+    "test_count": 1032,
+    "train_class_counts": {
+      "ham": 3614,
+      "spam": 514
+    },
+    "test_class_counts": {
+      "ham": 904,
+      "spam": 128
+    }
+  },
+  "vectorizer": {
+    "vocab_size": 3040,
+    "token_pattern": "(?u)\\b[a-zA-Z0-9]{2,}\\b",
+    "stop_words": "english",
+    "min_df": 2,
+    "sublinear_tf": false
+  },
+  "summary": {
+    "n_test": 1032,
+    "hits_A": 1004,
+    "hits_B": 991,
+    "accuracy_A": 0.9729,
+    "accuracy_B": 0.9603,
+    "accuracy_diff_pp": -1.26,
+    "macro_f1_A": 0.9315,
+    "macro_f1_B": 0.8944,
+    "macro_f1_diff_pp": -3.71,
+    "metrics_A": {
+      "accuracy": 0.9729,
+      "macro_f1": 0.9315,
+      "precision_ham": 0.971,
+      "recall_ham": 0.9989,
+      "f1_ham": 0.9847,
+      "precision_spam": 0.9902,
+      "recall_spam": 0.7891,
+      "f1_spam": 0.8783
+    },
+    "metrics_B": {
+      "accuracy": 0.9603,
+      "macro_f1": 0.8944,
+      "precision_ham": 0.9576,
+      "recall_ham": 0.9989,
+      "f1_ham": 0.9778,
+      "precision_spam": 0.9888,
+      "recall_spam": 0.6875,
+      "f1_spam": 0.8111
+    }
+  },
+  "agreement": {
+    "both_correct": 986,
+    "both_wrong": 23,
+    "A_only_correct": 18,
+    "B_only_correct": 5,
+    "total_disagreements": 23
+  },
+  "confusion_matrix_A": [
+    [
+      903,
+      1
+    ],
+    [
+      27,
+      101
+    ]
+  ],
+  "confusion_matrix_B": [
+    [
+      903,
+      1
+    ],
+    [
+      40,
+      88
+    ]
+  ]
+}
