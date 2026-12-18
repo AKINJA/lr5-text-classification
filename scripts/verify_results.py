@@ -7,11 +7,13 @@ PRED_PATH = ROOT / "results" / "predictions.csv"
 
 
 def main():
+    # загрузка сохраненных ответов и пересчет Accuracy
     df = pd.read_csv(PRED_PATH)
     n = len(df)
     hits_a = int((df["pred_A"] == df["true_label"]).sum())
     hits_b = int((df["pred_B"] == df["true_label"]).sum())
 
+    # подсчет TP, FP, FN по классу spam
     tp_a = int(((df["true_label"] == "spam") & (df["pred_A"] == "spam")).sum())
     fp_a = int(((df["true_label"] == "ham") & (df["pred_A"] == "spam")).sum())
     fn_a = int(((df["true_label"] == "spam") & (df["pred_A"] == "ham")).sum())
@@ -25,6 +27,7 @@ def main():
     print(f"Вариант Б (LogisticRegression): Accuracy = {hits_b}/{n} ({hits_b/n*100:.2f}%), TP={tp_b}, FP={fp_b}, FN={fn_b}")
     print(f"Разница Accuracy (А - Б):       {(hits_a - hits_b)/n*100:+.2f} п. п.")
 
+    # вывод выбранных примеров по ID
     ids = sys.argv[1:] if len(sys.argv) > 1 else ["test_0152", "test_0255", "test_0347", "test_0206"]
     print("\nПроверка примеров по ID:")
     for item_id in ids:

@@ -18,11 +18,13 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 
+# пути к папкам проекта
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 PLOTS_DIR = ROOT / "plots"
 
+# параметры датасета и токенизации
 UCI_URL = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
 LABELS = ["ham", "spam"]
 LABEL_RU = {"ham": "Обычное (ham)", "spam": "Спам (spam)"}
@@ -37,6 +39,7 @@ def load_or_prepare_data():
     test_csv = DATA_DIR / "test.csv"
     info_json = DATA_DIR / "dataset_info.json"
 
+    # если выборки уже сохранены, берем их с диска
     if train_csv.exists() and test_csv.exists() and info_json.exists():
         train_df = pd.read_csv(train_csv)
         test_df = pd.read_csv(test_csv)
@@ -44,6 +47,7 @@ def load_or_prepare_data():
             info = json.load(f)
         return train_df, test_df, info
 
+    # скачивание и распаковка архива UCI
     with urllib.request.urlopen(UCI_URL, timeout=30) as resp:
         raw_bytes = resp.read()
 
@@ -60,11 +64,13 @@ def load_or_prepare_data():
         if label in LABELS and text:
             records.append({"label": label, "text": text})
 
+    # удаление полных дубликатов до разбиения
     raw_count = len(records)
     df = pd.DataFrame(records)
     df_dedup = df.drop_duplicates(subset=["label", "text"]).reset_index(drop=True)
     dropped_dups = raw_count - len(df_dedup)
 
+    # стратифицированное разбиение 80/20
     train_df, test_df = train_test_split(
         df_dedup,
         test_size=TEST_SIZE,
@@ -104,6 +110,7 @@ def make_plots(metrics_a, metrics_b, cm_a, cm_b):
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
     plt.rcParams["font.family"] = "DejaVu Sans"
 
+    # график 1: сравнение метрик
     fig, ax = plt.subplots(figsize=(8.0, 4.5), dpi=300)
     labels = ["Accuracy", "Macro-F1", "Precision (spam)", "Recall (spam)", "F1 (spam)"]
     vals_a = [
@@ -147,6 +154,7 @@ def make_plots(metrics_a, metrics_b, cm_a, cm_b):
     plt.savefig(PLOTS_DIR / "fig1_metrics_comparison.png", dpi=300)
     plt.close(fig)
 
+    # график 2: матрицы ошибок
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.9), dpi=300)
     short_names = [LABEL_RU[c] for c in LABELS]
     vmax = max(int(cm_a.max()), int(cm_b.max()))
@@ -177,9 +185,11 @@ def make_plots(metrics_a, metrics_b, cm_a, cm_b):
 
 
 def main():
+    # 1. загрузка train и test
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     train_df, test_df, info = load_or_prepare_data()
 
+    # 2. векторизация TF-IDF (словарь строится только по train)
     vectorizer = TfidfVectorizer(
         lowercase=True,
         token_pattern=TOKEN_PATTERN,
@@ -192,6 +202,7 @@ def main():
     y_train = train_df["label"].values
     y_test = test_df["label"].values
 
+    # 3. обучение моделей А и Б и предсказание на тесте
     model_a = MultinomialNB(alpha=1.0)
     model_b = LogisticRegression(C=1.0, max_iter=1000, random_state=SEED)
 
@@ -201,6 +212,7 @@ def main():
     pred_a = model_a.predict(X_test)
     pred_b = model_b.predict(X_test)
 
+    # 4. расчет метрик и матриц ошибок
     correct_a = (pred_a == y_test).astype(int)
     correct_b = (pred_b == y_test).astype(int)
 
@@ -218,6 +230,7 @@ def main():
     cm_a = confusion_matrix(y_test, pred_a, labels=LABELS)
     cm_b = confusion_matrix(y_test, pred_b, labels=LABELS)
 
+    # 5. сохранение ответов по каждому примеру и сводных таблиц
     pred_df = pd.DataFrame({
         "id": test_df["id"],
         "text": test_df["text"],
@@ -331,6 +344,7 @@ def main():
     with open(RESULTS_DIR / "metrics_full.json", "w", encoding="utf-8") as f:
         json.dump(metrics_full, f, ensure_ascii=False, indent=2)
 
+    # 6. построение графиков и вывод сводки
     make_plots(metrics_a, metrics_b, cm_a, cm_b)
 
     print(f"Raw: {info['raw_count']}, Dedup: {info['dedup_count']} (dropped {info['dropped_duplicates']})")
